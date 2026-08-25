@@ -137,6 +137,10 @@ app.get('/api/videos/:id(*)', async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`Server jalan di http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Server jalan di http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
