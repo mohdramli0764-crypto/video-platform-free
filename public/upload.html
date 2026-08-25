@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upload Video - VideoKu</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav>
+    <a class="logo" href="/">🎬 VideoKu</a>
+    <a class="upload-btn" href="/upload.html">+ Upload Video</a>
+  </nav>
+  <main>
+    <div class="form-card">
+      <h1>Upload Video Baru</h1>
+      <p style="color:#999;font-size:13px;margin-bottom:10px;">Maks. 100MB per video (batas kuota gratis)</p>
+      <form id="uploadForm">
+        <label>Nama kamu</label>
+        <input type="text" name="uploader" placeholder="mis. Budi">
+
+        <label>Judul video *</label>
+        <input type="text" name="title" required placeholder="Judul video">
+
+        <label>Deskripsi</label>
+        <textarea name="description" placeholder="Ceritakan tentang video ini..."></textarea>
+
+        <label>File video *</label>
+        <input type="file" name="video" accept="video/*" required>
+
+        <progress id="progress" value="0" max="100" style="display:none;"></progress>
+        <button class="submit-btn" type="submit">Upload & Publish</button>
+        <div id="msg" class="msg"></div>
+      </form>
+    </div>
+  </main>
+
+<script>
+const form = document.getElementById('uploadForm');
+const msg = document.getElementById('msg');
+const progress = document.getElementById('progress');
+const btn = form.querySelector('button');
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const formData = new FormData(form);
+
+  btn.disabled = true;
+  msg.textContent = '';
+  msg.className = 'msg';
+  progress.style.display = 'block';
+
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', '/api/videos');
+
+  xhr.upload.onprogress = (e) => {
+    if (e.lengthComputable) progress.value = (e.loaded / e.total) * 100;
+  };
+
+  xhr.onload = () => {
+    btn.disabled = false;
+    try {
+      const data = JSON.parse(xhr.responseText);
+      if (xhr.status >= 200 && xhr.status < 300 && data.success) {
+        msg.textContent = 'Berhasil! Mengalihkan ke video kamu...';
+        msg.className = 'msg success';
+        setTimeout(() => { window.location.href = '/watch.html?id=' + encodeURIComponent(data.id); }, 800);
+      } else {
+        msg.textContent = data.error || 'Upload gagal';
+        msg.className = 'msg error';
+      }
+    } catch {
+      msg.textContent = 'Terjadi kesalahan pada server';
+      msg.className = 'msg error';
+    }
+  };
+
+  xhr.onerror = () => {
+    btn.disabled = false;
+    msg.textContent = 'Upload gagal, cek koneksi kamu';
+    msg.className = 'msg error';
+  };
+
+  xhr.send(formData);
+});
+</script>
+</body>
+</html>

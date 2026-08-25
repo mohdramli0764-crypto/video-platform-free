@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menonton - VideoKu</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav>
+    <a class="logo" href="/">🎬 VideoKu</a>
+    <a class="upload-btn" href="/upload.html">+ Upload Video</a>
+  </nav>
+  <main>
+    <div class="watch-wrap" id="content">Memuat...</div>
+  </main>
+
+<script>
+const id = new URLSearchParams(window.location.search).get('id');
+
+async function load() {
+  if (!id) {
+    document.getElementById('content').textContent = 'Video tidak ditemukan';
+    return;
+  }
+  const res = await fetch('/api/videos/' + id);
+  if (!res.ok) {
+    document.getElementById('content').textContent = 'Video tidak ditemukan';
+    return;
+  }
+  const v = await res.json();
+  document.title = v.title + ' - VideoKu';
+  document.getElementById('content').innerHTML = `
+    <video controls autoplay src="${v.url}"></video>
+    <div class="watch-title">${escapeHtml(v.title)}</div>
+    <div class="watch-meta">Diupload oleh ${escapeHtml(v.uploader)} • ${v.views} kali ditonton</div>
+    ${v.description ? `<div class="watch-desc">${escapeHtml(v.description)}</div>` : ''}
+  `;
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+load();
+</script>
+</body>
+</html>
